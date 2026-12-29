@@ -53,8 +53,8 @@ footer{color:#94a3c8;line-height:1.6;font-size:14px;border-top:1px solid #26315e
 
 <section id="live"><h2>🔴 NASA Live Feeds</h2><p class="sub">Official NASA streams, embedded from NASA's own channel. Tap play, then fullscreen for the full dome effect. If a feed shows a blue screen, the station is between signal handovers — it comes back on its own.</p>
 <div class="grid">
-<div class="card"><h3><span class="live">LIVE</span> Earth from the ISS</h3><div class="video" id="vid1"></div><div class="row"><button class="btn" data-load="vid1" data-id="zY-ep8L9KGQ">▶ Load feed</button><button class="btn" data-fs="vid1">⛶ Fullscreen</button></div><p class="sub">Live video from the International Space Station — Earth views and crew activity. Credit: NASA.</p></div>
-<div class="card"><h3><span class="live">LIVE</span> NASA TV</h3><div class="video" id="vid2"></div><div class="row"><button class="btn" data-load="vid2" data-id="21X5lGlDOfg">▶ Load feed</button><button class="btn" data-fs="vid2">⛶ Fullscreen</button></div><p class="sub">NASA Live: the official stream of NASA TV — launches, spacewalks, briefings. Credit: NASA.</p></div>
+<div class="card"><h3><span class="live">LIVE</span> Earth from the ISS — HD</h3><div class="video" id="vid1"></div><div class="row"><button class="btn" data-load="vid1" data-id="1NnJYU17ulc">▶ Load feed</button><button class="btn" data-fs="vid1">⛶ Fullscreen</button></div><p class="sub">Live high-definition views from the International Space Station — Earth rolling by below. Credit: NASA. Feed not loading? <a href="https://www.nasa.gov/live/" target="_blank" rel="noopener">Watch on NASA Live</a>.</p></div>
+<div class="card"><h3><span class="live">LIVE</span> Live from the Space Station</h3><div class="video" id="vid2"></div><div class="row"><button class="btn" data-load="vid2" data-id="-7rurBIgjgw">▶ Load feed</button><button class="btn" data-fs="vid2">⛶ Fullscreen</button></div><p class="sub">Live video from the International Space Station — inside views and crew activity when on duty. Credit: NASA. Feed not loading? <a href="https://www.nasa.gov/live/" target="_blank" rel="noopener">Watch on NASA Live</a>.</p></div>
 </div></section>
 
 <section id="iss"><h2>🛰️ Where Is the Space Station?</h2><p class="sub">The ISS circles Earth every ~93 minutes at about 27,600 km/h. This updates live every 5 seconds.</p>
@@ -174,15 +174,28 @@ async function loadISS(){try{const r=await fetch("https://api.wheretheiss.at/v1/
 setInterval(()=>{if(iss)drawMap()},400);
 /* ---------- RADIO ---------- */
 const STATIONS=[["missioncontrol","🚀 Mission Control","Real NASA mission audio + ambient"],["deepspaceone","🌌 Deep Space One","Deep ambient space music"],["dronezone","🛸 Drone Zone","Atmospheric textures, deep space"],["spacestation","🛰️ Space Station Soma","Spacey ambient & downtempo"],["groovesalad","🥗 Groove Salad","Chilled ambient beats"],["sonicuniverse","🎷 Sonic Universe","Nu-jazz for the cosmos"]];
-const audio=$("audio");let curStation=-1;
+const audio=$("audio");let curStation=-1,curHost=0,radioToken=0,radioTimer=null,radioConfirmed=false;
+const RADIO_HOSTS=["ice1.somafm.com","ice2.somafm.com","ice3.somafm.com"];
+function tryRadio(i,hostIdx,token){
+ if(token!==radioToken||i!==curStation)return;
+ if(hostIdx>=RADIO_HOSTS.length){clearTimeout(radioTimer);$("nowPlaying").textContent="Couldn't start — tap the station again";markRadio();return}
+ curHost=hostIdx;radioConfirmed=false;
+ audio.src="https://"+RADIO_HOSTS[hostIdx]+"/"+STATIONS[i][0]+"-128-mp3";
+ audio.volume=$("vol").value/100;audio.load();
+ $("nowPlaying").textContent="Tuning in…";markRadio();
+ clearTimeout(radioTimer);
+ radioTimer=setTimeout(()=>{if(token===radioToken&&!radioConfirmed)tryRadio(i,hostIdx+1,token)},12000);
+ const p=audio.play();
+ if(p&&p.catch)p.catch(err=>{if(token===radioToken&&!radioConfirmed&&(!err||err.name!=="AbortError"))tryRadio(i,hostIdx+1,token)});
+}
 STATIONS.forEach((s,i)=>{const b=document.createElement("button");b.className="station";b.innerHTML='<span class="play">▶</span><span><b>'+s[1]+'</b><small>'+s[2]+'</small></span>';
- b.onclick=()=>{if(curStation===i&&!audio.paused){audio.pause();markRadio();$("nowPlaying").textContent="Paused";return}
-  curStation=i;audio.src="https://ice1.somafm.com/"+s[0]+"-128-mp3";audio.volume=$("vol").value/100;
-  $("nowPlaying").textContent="Tuning in…";audio.play().then(()=>{$("nowPlaying").textContent="▶ "+s[1];markRadio()}).catch(()=>{$("nowPlaying").textContent="Couldn't start — tap again";markRadio()});markRadio()};$("stations").appendChild(b)});
+ b.onclick=()=>{if(curStation===i&&!audio.paused){radioToken++;clearTimeout(radioTimer);audio.pause();markRadio();$("nowPlaying").textContent="Paused";return}
+  curStation=i;tryRadio(i,0,++radioToken)};$("stations").appendChild(b)});
 function markRadio(){[...$("stations").children].forEach((el,i)=>{const on=i===curStation&&!audio.paused;el.classList.toggle("on",on);el.querySelector(".play").textContent=on?"⏸":"▶"})}
-audio.addEventListener("playing",markRadio);audio.addEventListener("pause",markRadio);
-audio.addEventListener("error",()=>{if(curStation>=0)$("nowPlaying").textContent="Stream hiccup — tap the station again"});
-$("stopRadio").onclick=()=>{audio.pause();audio.removeAttribute("src");audio.load();curStation=-1;$("nowPlaying").textContent="Stopped";markRadio()};
+audio.addEventListener("playing",()=>{radioConfirmed=true;clearTimeout(radioTimer);if(curStation>=0)$("nowPlaying").textContent="▶ "+STATIONS[curStation][1];markRadio()});
+audio.addEventListener("pause",markRadio);
+audio.addEventListener("error",()=>{if(curStation>=0&&!radioConfirmed)tryRadio(curStation,curHost+1,radioToken)});
+$("stopRadio").onclick=()=>{radioToken++;clearTimeout(radioTimer);audio.pause();audio.removeAttribute("src");audio.load();curStation=-1;radioConfirmed=false;$("nowPlaying").textContent="Stopped";markRadio()};
 $("vol").oninput=e=>audio.volume=e.target.value/100;
 /* ---------- TONIGHT ---------- */
 const now=new Date();$("tonightDate").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" — here's what's up there.";
