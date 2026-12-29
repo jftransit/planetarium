@@ -64,8 +64,8 @@ footer{color:#94a3c8;line-height:1.6;font-size:14px;border-top:1px solid #26315e
 <section id="radio"><h2>📻 Space Radio</h2><p class="sub">Ambient transmissions for stargazing. Tap a station to play — it keeps playing while you explore the rest of the dome.</p>
 <div class="card"><div id="stations"></div>
 <div class="row" style="align-items:center"><button class="btn" id="stopRadio">⏹ Stop</button><label style="font-weight:800">Volume <input type="range" id="vol" min="0" max="100" value="80" aria-label="Radio volume"></label><span id="nowPlaying" class="sub" style="margin:0"></span></div>
-<p class="sub" style="margin-top:10px">Streams provided by <a href="https://somafm.com" target="_blank" rel="noopener">SomaFM</a>, listener-supported internet radio. Mission Control mixes real NASA mission audio with ambient music.</p></div>
-<audio id="audio" preload="none"></audio></section>
+<p class="sub" style="margin-top:10px">Streams provided by <a href="https://nightride.fm" target="_blank" rel="noopener">Nightride FM</a> (synthwave &amp; spacesynth) and <a href="https://ambientsleepingpill.com" target="_blank" rel="noopener">Ambient Sleeping Pill / Stereoscenic</a> (beat-free ambient), listener-supported internet radio.</p></div>
+<audio id="audio" preload="none" controls style="width:100%;margin-top:10px"></audio></section>
 
 <section id="tonight"><h2>🌙 Tonight's Sky</h2><p class="sub" id="tonightDate"></p>
 <div class="grid">
@@ -79,7 +79,7 @@ footer{color:#94a3c8;line-height:1.6;font-size:14px;border-top:1px solid #26315e
 <div class="card"><img id="apodImg" alt="NASA Astronomy Picture of the Day"><div class="fallback" id="apodFallback">🌌 Loading today's universe…</div>
 <h3 id="apodTitle"></h3><p class="sub" id="apodText" style="margin:0"></p></div></section>
 
-<footer><b>PLANETARIUM</b> — built for stargazers. Live feeds and imagery: NASA (public domain, official embeds). ISS position: wheretheiss.at. Radio: SomaFM. Planet and meteor data are real; planet-spotting notes are approximate — check a sky app for exact times at your location.<br><br>📱 Tip: tap Share → “Add to Home Screen” to keep the Planetarium on your phone like an app.</footer>
+<footer><b>PLANETARIUM</b> — built for stargazers. Live feeds and imagery: NASA (public domain, official embeds). ISS position: wheretheiss.at. Radio: Nightride FM &amp; Ambient Sleeping Pill (Stereoscenic). Planet and meteor data are real; planet-spotting notes are approximate — check a sky app for exact times at your location.<br><br>📱 Tip: tap Share → “Add to Home Screen” to keep the Planetarium on your phone like an app.</footer>
 </main><div class="toast" id="toast"></div>
 <script>
 "use strict";const $=id=>document.getElementById(id);
@@ -173,29 +173,26 @@ async function loadISS(){try{const r=await fetch("https://api.wheretheiss.at/v1/
  drawMap()}catch(e){$("issHint").textContent="ISS signal lost — retrying…";if(!$("issNums").innerHTML)$("issNums").innerHTML='<div class="fact"><b>—</b><span>Waiting for live position</span></div>'}}
 setInterval(()=>{if(iss)drawMap()},400);
 /* ---------- RADIO ---------- */
-const STATIONS=[["missioncontrol","🚀 Mission Control","Real NASA mission audio + ambient"],["deepspaceone","🌌 Deep Space One","Deep ambient space music"],["dronezone","🛸 Drone Zone","Atmospheric textures, deep space"],["spacestation","🛰️ Space Station Soma","Spacey ambient & downtempo"],["groovesalad","🥗 Groove Salad","Chilled ambient beats"],["sonicuniverse","🎷 Sonic Universe","Nu-jazz for the cosmos"]];
-const audio=$("audio");let curStation=-1,curHost=0,radioToken=0,radioTimer=null,radioConfirmed=false;
-const RADIO_HOSTS=["ice1.somafm.com","ice2.somafm.com","ice3.somafm.com"];
-function tryRadio(i,hostIdx,token){
- if(token!==radioToken||i!==curStation)return;
- if(hostIdx>=RADIO_HOSTS.length){clearTimeout(radioTimer);$("nowPlaying").textContent="Couldn't start — tap the station again";markRadio();return}
- curHost=hostIdx;radioConfirmed=false;
- audio.src="https://"+RADIO_HOSTS[hostIdx]+"/"+STATIONS[i][0]+"-128-mp3";
- audio.volume=$("vol").value/100;audio.load();
- $("nowPlaying").textContent="Tuning in…";markRadio();
- clearTimeout(radioTimer);
- radioTimer=setTimeout(()=>{if(token===radioToken&&!radioConfirmed)tryRadio(i,hostIdx+1,token)},12000);
- const p=audio.play();
- if(p&&p.catch)p.catch(err=>{if(token===radioToken&&!radioConfirmed&&(!err||err.name!=="AbortError"))tryRadio(i,hostIdx+1,token)});
-}
+const STATIONS=[
+["https://stream.nightride.fm/spacesynth.mp3","🚀 Spacesynth FM","Space disco for galactic exploration · Nightride FM"],
+["https://stream.nightride.fm/chillsynth.mp3","🌌 ChillSynth FM","Lofi synthwave for retro dreaming · Nightride FM"],
+["https://stream.nightride.fm/nightride.mp3","🌠 Nightride FM","Synthwave / retrowave / outrun · Nightride FM"],
+["https://stream.nightride.fm/datawave.mp3","🛰️ Datawave FM","Midfi synthwave, retro computer funk · Nightride FM"],
+["https://radio.stereoscenic.com/asp-s","💤 Ambient Sleeping Pill","Beat-free ambient for stargazing · Stereoscenic"],
+["https://radio.stereoscenic.com/ama-s","🌅 a.m. Ambient","Bright, positive daytime ambient · Stereoscenic"]];
+const audio=$("audio");let curStation=-1;
 STATIONS.forEach((s,i)=>{const b=document.createElement("button");b.className="station";b.innerHTML='<span class="play">▶</span><span><b>'+s[1]+'</b><small>'+s[2]+'</small></span>';
- b.onclick=()=>{if(curStation===i&&!audio.paused){radioToken++;clearTimeout(radioTimer);audio.pause();markRadio();$("nowPlaying").textContent="Paused";return}
-  curStation=i;tryRadio(i,0,++radioToken)};$("stations").appendChild(b)});
+ b.onclick=()=>{if(curStation===i&&!audio.paused){audio.pause();markRadio();$("nowPlaying").textContent="Paused";return}
+  curStation=i;audio.preload="auto";audio.removeAttribute("crossorigin");audio.src=s[0];audio.volume=$("vol").value/100;
+  $("nowPlaying").textContent="Tuning in…";markRadio();
+  const pr=audio.play();
+  if(pr&&pr.catch)pr.catch(err=>{if(err&&err.name==="NotAllowedError"){$("nowPlaying").textContent="Tap the station (or the player below) to play"}else if(curStation===i&&audio.paused){$("nowPlaying").textContent="Couldn't start — tap the station again"}markRadio()})};
+ $("stations").appendChild(b)});
 function markRadio(){[...$("stations").children].forEach((el,i)=>{const on=i===curStation&&!audio.paused;el.classList.toggle("on",on);el.querySelector(".play").textContent=on?"⏸":"▶"})}
-audio.addEventListener("playing",()=>{radioConfirmed=true;clearTimeout(radioTimer);if(curStation>=0)$("nowPlaying").textContent="▶ "+STATIONS[curStation][1];markRadio()});
+audio.addEventListener("playing",()=>{if(curStation>=0)$("nowPlaying").textContent="▶ "+STATIONS[curStation][1];markRadio()});
 audio.addEventListener("pause",markRadio);
-audio.addEventListener("error",()=>{if(curStation>=0&&!radioConfirmed)tryRadio(curStation,curHost+1,radioToken)});
-$("stopRadio").onclick=()=>{radioToken++;clearTimeout(radioTimer);audio.pause();audio.removeAttribute("src");audio.load();curStation=-1;radioConfirmed=false;$("nowPlaying").textContent="Stopped";markRadio()};
+audio.addEventListener("error",()=>{if(curStation>=0&&audio.paused)$("nowPlaying").textContent="Stream hiccup — tap the station again"});
+$("stopRadio").onclick=()=>{audio.pause();audio.removeAttribute("src");audio.load();curStation=-1;$("nowPlaying").textContent="Stopped";markRadio()};
 $("vol").oninput=e=>audio.volume=e.target.value/100;
 /* ---------- TONIGHT ---------- */
 const now=new Date();$("tonightDate").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" — here's what's up there.";
