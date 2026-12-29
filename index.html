@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23050816'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%237dd3fc'/%3E%3Cellipse cx='50' cy='50' rx='42' ry='13' fill='none' stroke='%23fbbf24' stroke-width='5' transform='rotate(-18 50 50)'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{scroll-behavior:smooth}body{margin:0;background:#050816;color:#eef2ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
-a{color:#7dd3fc}button{font:inherit;cursor:pointer;min-height:44px}
+a{color:#7dd3fc}button{font:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}body{touch-action:manipulation}
 .top{position:sticky;top:0;z-index:50;background:rgba(5,8,22,.92);backdrop-filter:blur(12px);border-bottom:1px solid #26315e;padding:10px 14px calc(8px)}
 .brand{display:flex;align-items:center;gap:10px;max-width:1100px;margin:auto}.orb{font-size:30px}.brand h1{font-size:22px;letter-spacing:.22em;margin:0}.brand small{display:block;letter-spacing:.08em;color:#a5b4fc;font-weight:600}
 nav{display:flex;gap:8px;overflow-x:auto;max-width:1100px;margin:10px auto 0;padding-bottom:2px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
@@ -18,8 +18,9 @@ main{max-width:1100px;margin:auto;padding:14px 14px 90px}section{margin:26px 0;s
 h2{font-size:26px;margin:0 0 4px}.sub{color:#a5b4fc;margin:0 0 12px;line-height:1.45}
 .card{background:linear-gradient(160deg,#101736,#0a0f28);border:1px solid #2a3570;border-radius:20px;padding:14px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
 .stage{position:relative;border-radius:18px;overflow:hidden;background:#02030d;border:1px solid #2a3570}
-canvas{display:block;width:100%}.hint{position:absolute;left:12px;bottom:10px;background:rgba(2,3,13,.72);padding:7px 10px;border-radius:999px;font-size:13px;color:#c7d2fe;pointer-events:none}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{background:#1e2a5e;color:#fff;border:1px solid #3b4a96;border-radius:999px;padding:10px 16px;font-weight:800}.btn.on{background:#f59e0b;color:#111827;border-color:#fbbf24}.btn:active{transform:scale(.98)}
+canvas{display:block;width:100%;touch-action:pan-y;-webkit-user-select:none;user-select:none}.hint{position:absolute;left:12px;bottom:10px;background:rgba(2,3,13,.72);padding:7px 10px;border-radius:999px;font-size:13px;color:#c7d2fe;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.zoombar{display:flex;gap:10px;align-items:stretch;margin-top:12px}.zbtn{flex:0 0 72px;min-height:56px;font-size:30px;line-height:1;background:#f59e0b;color:#111827;border:0;border-radius:16px;font-weight:900;touch-action:manipulation}.zbtn:active{transform:scale(.96)}.zreset{flex:1;min-height:56px;font-size:17px;background:#1e2a5e;color:#fff;border:2px solid #7dd3fc;border-radius:16px;font-weight:900;letter-spacing:.04em;touch-action:manipulation}.zreset:active{transform:scale(.98)}.zpct{display:grid;place-items:center;min-width:64px;font-weight:900;font-size:17px;color:#7dd3fc}.btn{background:#1e2a5e;color:#fff;border:1px solid #3b4a96;border-radius:999px;padding:10px 16px;font-weight:800}.btn.on{background:#f59e0b;color:#111827;border-color:#fbbf24}.btn:active{transform:scale(.98)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;background:#141b3d;color:#e0e7ff;border:1px solid #2e3a75;border-radius:999px;padding:10px 15px;font-weight:800}.chip.on{background:#7dd3fc;color:#082f49}
 .grid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}.brand h1{font-size:28px}}
@@ -41,9 +42,11 @@ footer{color:#94a3c8;line-height:1.6;font-size:14px;border-top:1px solid #26315e
 <header class="top"><div class="brand"><div class="orb">🪐</div><div><h1>PLANETARIUM</h1><small>STARS · PLANETS · NASA LIVE · SPACE RADIO</small></div></div>
 <nav><a href="#stars">✨ Stars</a><a href="#planets">🪐 Planets</a><a href="#live">🔴 NASA Live</a><a href="#iss">🛰️ ISS Tracker</a><a href="#radio">📻 Space Radio</a><a href="#tonight">🌙 Tonight</a><a href="#apod">🔭 Photo of the Day</a></nav></header>
 <main>
-<section id="stars"><h2>✨ The Star Dome</h2><p class="sub">Drag to look around the night sky. Pinch or use the buttons to zoom. Tap a bright star to learn its name.</p>
-<div class="stage"><canvas id="sky" height="430" aria-label="Interactive starfield"></canvas><div class="hint">👆 Drag to explore · tap a star</div></div>
-<div class="row"><button class="btn on" id="labelBtn">Constellation labels: ON</button><button class="btn" id="shootBtn">☄️ Meteor shower</button><button class="btn" id="zoomIn">＋ Zoom</button><button class="btn" id="zoomOut">－ Zoom</button></div>
+<section id="stars"><h2>✨ The Star Dome</h2><p class="sub">Drag sideways to look around the night sky. Tap + or − to zoom. Tap a bright star to learn its name.</p>
+<div class="stage"><canvas id="sky" height="430" aria-label="Interactive starfield"></canvas><div class="hint">👆 Drag sideways · tap a star</div></div>
+<div class="zoombar"><button class="zbtn" id="zoomOut" aria-label="Zoom out">−</button><div class="zpct" id="zoomPct">100%</div><button class="zbtn" id="zoomIn" aria-label="Zoom in">+</button><button class="zreset" id="zoomReset">⟲ RESET VIEW</button></div>
+<p class="sub" style="margin:8px 0 0">Drag sideways to look around · tap + − to zoom · Reset puts the sky back</p>
+<div class="row"><button class="btn on" id="labelBtn">Constellation labels: ON</button><button class="btn" id="shootBtn">☄️ Meteor shower</button></div>
 <p class="sub" id="starInfo" style="margin-top:10px">Tonight's dome shows Orion, Ursa Major (the Big Dipper), Cassiopeia, Lyra and Cygnus.</p></section>
 
 <section id="planets"><h2>🪐 Solar System Explorer</h2><p class="sub">Watch the planets orbit, then tap any planet — on the map or below — for real facts.</p>
@@ -95,8 +98,10 @@ const CONS=[
 {name:"Cygnus · Northern Cross",stars:[["Deneb",0,0,1.5,"#fff"],["Sadr",8,62,2.1,"#fde68a"],["Albireo",16,128,2.3,"#fbbf24"],["Delta Cygni",-52,48,2.6,"#fff"],["Epsilon Cygni",66,52,2.5,"#fde68a"]],lines:[[0,1],[1,2],[3,1],[1,4]]}];
 const POS=[[-520,-150],[-90,-260],[430,-210],[-430,190],[330,150]];
 let bg=[];for(let i=0;i<900;i++)bg.push({x:(Math.random()-.5)*2600,y:(Math.random()-.5)*1500,r:Math.random()*1.4+.3,p:Math.random()*6.28,c:["#fff","#dbeafe","#fde68a","#fecdd3"][i%4]});
-let cam={x:0,y:0,z:1},labels=true,meteorsFx=[],drag=null,pinch=0;
-function drawSky(t){sx.clearRect(0,0,SW,SH);const g=sx.createRadialGradient(SW/2,SH/2,60,SW/2,SH/2,SW*.75);g.addColorStop(0,"#0b1233");g.addColorStop(.6,"#050816");g.addColorStop(1,"#01020a");sx.fillStyle=g;sx.fillRect(0,0,SW,SH);
+let cam={x:0,y:0,z:1},goal={x:0,y:0,z:1},labels=true,meteorsFx=[],drag=null;
+function zoomLabel(){$('zoomPct').textContent=Math.round(goal.z*100)+'%'}
+function setZoom(z){goal.z=Math.max(.5,Math.min(2.2,z));zoomLabel()}
+function drawSky(t){cam.x+=(goal.x-cam.x)*.16;cam.y+=(goal.y-cam.y)*.16;cam.z+=(goal.z-cam.z)*.16;if(Math.abs(goal.z-cam.z)<.001)cam.z=goal.z;sx.clearRect(0,0,SW,SH);const g=sx.createRadialGradient(SW/2,SH/2,60,SW/2,SH/2,SW*.75);g.addColorStop(0,"#0b1233");g.addColorStop(.6,"#050816");g.addColorStop(1,"#01020a");sx.fillStyle=g;sx.fillRect(0,0,SW,SH);
  // milky way band
  sx.save();sx.translate(SW/2-cam.x*.15,SH/2-cam.y*.15);sx.rotate(-.5);const mw=sx.createLinearGradient(0,-120,0,120);mw.addColorStop(0,"rgba(148,163,255,0)");mw.addColorStop(.5,"rgba(165,180,252,.13)");mw.addColorStop(1,"rgba(148,163,255,0)");sx.fillStyle=mw;sx.fillRect(-SW,-120,SW*2,240);sx.restore();
  for(const s of bg){const x=SW/2+(s.x-cam.x)*cam.z,y=SH/2+(s.y-cam.y)*cam.z;if(x<-4||y<-4||x>SW+4||y>SH+4)continue;const tw=.55+.45*Math.sin(t/700+s.p);sx.globalAlpha=tw;sx.fillStyle=s.c;sx.beginPath();sx.arc(x,y,s.r*cam.z,0,6.29);sx.fill()}
@@ -112,14 +117,15 @@ function spawnMeteor(){meteorsFx.push({x:Math.random()*SW*.8+SW*.1,y:Math.random
 setInterval(()=>{if(Math.random()<.4)spawnMeteor()},2600);
 $("shootBtn").onclick=()=>{for(let i=0;i<14;i++)setTimeout(spawnMeteor,i*160);toast("☄️ Meteor shower!")};
 $("labelBtn").onclick=e=>{labels=!labels;e.target.textContent="Constellation labels: "+(labels?"ON":"OFF");e.target.classList.toggle("on",labels)};
-$("zoomIn").onclick=()=>cam.z=Math.min(2.4,cam.z*1.25);$("zoomOut").onclick=()=>cam.z=Math.max(.45,cam.z/1.25);
-sky.style.touchAction="none";
-sky.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:0};sky.setPointerCapture(e.pointerId)});
-sky.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));cam.x=Math.max(-950,Math.min(950,drag.cx-dx/cam.z));cam.y=Math.max(-520,Math.min(520,drag.cy-dy/cam.z))});
+$("zoomIn").onclick=()=>setZoom(goal.z*1.35);
+$("zoomOut").onclick=()=>setZoom(goal.z/1.35);
+$("zoomReset").onclick=()=>{goal.x=0;goal.y=0;setZoom(1);toast("⟲ View reset")};
+sky.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,cx:goal.x,cy:goal.y,moved:0,touch:e.pointerType==="touch"}});
+sky.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));goal.x=Math.max(-950,Math.min(950,drag.cx-dx/cam.z));if(!drag.touch)goal.y=Math.max(-520,Math.min(520,drag.cy-dy/cam.z));cam.x=goal.x;cam.y=goal.y});
+sky.addEventListener("pointercancel",()=>{drag=null});
 sky.addEventListener("pointerup",e=>{if(drag&&drag.moved<8){const r=sky.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=44;
  CONS.forEach((c,ci)=>{const[ox,oy]=POS[ci];c.stars.forEach(s=>{const x=SW/2+(ox+s[1]*1.55-cam.x)*cam.z,y=SH/2+(oy+s[2]*1.55-cam.y)*cam.z;const d=Math.hypot(x-mx,y-my);if(d<bd){bd=d;best={s,c}}})});
  if(best)$("starInfo").textContent="⭐ "+best.s[0]+" — in "+best.c.name+", magnitude "+best.s[3]+" (lower = brighter).";else $("starInfo").textContent="Drag to explore — tap right on a bright named star."}drag=null});
-sky.addEventListener("wheel",e=>{e.preventDefault();cam.z=Math.max(.45,Math.min(2.4,cam.z*(e.deltaY<0?1.1:.9)))},{passive:false});
 /* ---------- PLANETS ---------- */
 const PLANETS=[
 {name:"Mercury",color:"radial-gradient(circle at 35% 35%,#e7e5e4,#a8a29e 55%,#57534e)",r:5,orbit:42,speed:4.15,d:"The swift planet. A cratered iron world racing around the Sun — scorching by day, freezing by night, with almost no atmosphere.",f:[["Diameter","4,879 km"],["From Sun","57.9M km"],["Year","88 Earth days"],["Day","59 Earth days"],["Moons","0"],["Temp","−173 to 427°C"]]},
@@ -149,7 +155,10 @@ function drawOrbits(t){ox.clearRect(0,0,OW,OH);const cx=OW/2,cy=OH/2,scale=Math.
   if(i===sel){ox.strokeStyle="#fbbf24";ox.lineWidth=2;ox.beginPath();ox.arc(x,y,r+6,0,6.29);ox.stroke()}
   ox.fillStyle="rgba(224,231,255,.95)";ox.font="700 11px system-ui";ox.fillText(p.name,x,y-r-8);return[x,y,r]});
  ox.textAlign="left";requestAnimationFrame(drawOrbits)}
-orb.addEventListener("pointerdown",e=>{const r=orb.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let bi=-1,bd=46;planetXY.forEach((p,i)=>{const d=Math.hypot(p[0]-mx,p[1]-my);if(d<bd){bd=d;bi=i}});if(bi>=0)selectPlanet(bi)});
+let orbDown=null;
+orb.addEventListener("pointerdown",e=>{orbDown={x:e.clientX,y:e.clientY}});
+orb.addEventListener("pointercancel",()=>{orbDown=null});
+orb.addEventListener("pointerup",e=>{if(!orbDown||Math.hypot(e.clientX-orbDown.x,e.clientY-orbDown.y)>12){orbDown=null;return}orbDown=null;const r=orb.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let bi=-1,bd=46;planetXY.forEach((p,i)=>{const d=Math.hypot(p[0]-mx,p[1]-my);if(d<bd){bd=d;bi=i}});if(bi>=0)selectPlanet(bi)});
 /* ---------- NASA FEEDS ---------- */
 document.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const box=$(b.dataset.load);
  box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+b.dataset.id+'?autoplay=1&rel=0" title="NASA live feed" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
